@@ -257,7 +257,45 @@ Let's look at the call stacks for a few threads.
 	#5  0x00007fc3b9d54182 in start_thread (arg=0x7fc3b8984700) at pthread_create.c:312
 	#6  0x00007fc3b9a8147d in clone () at ../sysdeps/unix/sysv/linux/x86_64/clone.S:111
 
+## Symbols
 
+Recall that when we attached the debugger to nodejs, we got this:
+
+    Attaching to process 493
+	Reading symbols from /usr/bin/nodejs...(no debugging symbols found)...done.
+
+Find a file that has symbols for nodejs.
+
+	apt-file find /usr/bin/nodejs
+	nodejs: /usr/bin/nodejs
+	nodejs-dbg: /usr/lib/debug/usr/bin/nodejs
+
+	sudo apt-get install nodejs-dbg
+
+Attach the debugger.
+
+	ps -C node
+	PID TTY          TIME CMD
+	7509 pts/1    00:00:00 node
+
+	sudo gdb -p 7509
+	…
+	Attaching to process 7509
+	Reading symbols from /usr/bin/nodejs...Reading symbols from /usr/lib/debug//usr/bin/nodejs...done.
+
+The debugger found symbols in /usr/lib/debug/usr/bin/nodejs.
+
+	file /usr/lib/debug/usr/bin/nodejs
+	/usr/lib/debug/usr/bin/nodejs: ELF 64-bit LSB  executable, x86-64, version 1 (SYSV),
+	dynamically linked (uses shared libs), for GNU/Linux 2.6.24, BuildID[sha1]=1b2ec93b51629fc6eda4ab241e4d0b84d6f69423,
+	not stripped
+
+	objdump --section-headers /usr/lib/debug/usr/bin/nodejs
+	…
+	 26 .debug_aranges 00002310  0000000000000000  0000000000000000  000002e5  2**0
+		          CONTENTS, READONLY, DEBUGGING
+	 27 .debug_info   0004f906  0000000000000000  0000000000000000  000025f5  2**0
+		          CONTENTS, READONLY, DEBUGGING
 
 
 
